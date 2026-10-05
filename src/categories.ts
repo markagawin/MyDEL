@@ -18,6 +18,7 @@ export const CATEGORIES: CategoryMeta[] = [
   { key: 'savings', label: 'Savings', icon: '💰', color: '#10B981' },
   { key: 'lending', label: 'Lend/Repay', icon: '🤝', color: '#14B8A6' },
   { key: 'extra', label: 'Shopping', icon: '🛍️', color: '#6B7280' },
+  { key: 'extraIncome', label: 'Extra Income', icon: '💵', color: '#22C55E' },
 ];
 
 export const CATEGORY_MAP: Record<CategoryKey, CategoryMeta> = CATEGORIES.reduce(

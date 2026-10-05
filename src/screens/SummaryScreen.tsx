@@ -24,6 +24,7 @@ import { isSavingsTransaction } from '../savings';
 import { isCreditCardPayment, isCreditPurchase } from '../creditCard';
 import { isLendingTransaction } from '../lending';
 import { isBorrowTransaction } from '../borrow';
+import { isIncomeTransaction } from '../income';
 import { CategoryKey, Transaction } from '../types';
 
 export default function SummaryScreen() {
@@ -113,7 +114,8 @@ export default function SummaryScreen() {
         isCreditPurchase(tx) ||
         isCreditCardPayment(tx) ||
         isLendingTransaction(tx) ||
-        isBorrowTransaction(tx)
+        isBorrowTransaction(tx) ||
+        isIncomeTransaction(tx)
       )
         continue;
       totals.set(tx.category, (totals.get(tx.category) ?? 0) + tx.amount);

@@ -11,6 +11,7 @@ import { isSavingsTransaction, savingsActionOf } from '../savings';
 import { CREDIT_CARD_CATEGORY_KEY, isCreditCardPayment, isCreditPurchase } from '../creditCard';
 import { isLendingTransaction, lendingActionOf } from '../lending';
 import { borrowActionOf, isBorrowTransaction } from '../borrow';
+import { isIncomeTransaction } from '../income';
 import { Transaction } from '../types';
 import { AppTheme, useTheme } from '../theme';
 import CyclePickerModal from '../components/CyclePickerModal';
@@ -181,7 +182,8 @@ export default function HistoryScreen() {
             const savingsGoalName = isSavings
               ? savingsGoals.find((g) => g.id === item.savingsGoalId)?.name
               : undefined;
-            const isMoneyBack = isWithdrawal || isRepaid || isBorrowedIn;
+            const isMoneyBack =
+              isWithdrawal || isRepaid || isBorrowedIn || isIncomeTransaction(item);
             return (
               <Swipeable
                 renderRightActions={() => (

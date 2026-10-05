@@ -11,6 +11,7 @@ import { isSavingsTransaction, savingsActionOf } from '../savings';
 import { isCreditPurchase } from '../creditCard';
 import { isLendingTransaction, lendingActionOf } from '../lending';
 import { borrowActionOf, isBorrowTransaction } from '../borrow';
+import { isIncomeTransaction } from '../income';
 import { AppTheme, useTheme } from '../theme';
 
 interface Props {
@@ -86,7 +87,8 @@ export default function CycleHistoryModal({
           isSavingsTransaction(t) ||
           isCreditPurchase(t) ||
           isLendingTransaction(t) ||
-          isBorrowTransaction(t)
+          isBorrowTransaction(t) ||
+          isIncomeTransaction(t)
         )
           continue;
         categoryTotals.set(t.category, (categoryTotals.get(t.category) ?? 0) + t.amount);
@@ -106,9 +108,12 @@ export default function CycleHistoryModal({
       let repaid = 0;
       let borrowed = 0;
       let paidBack = 0;
+      let extraIncome = 0;
       let chargedToCard = 0;
       for (const t of cycleTxs) {
-        if (isSavingsTransaction(t)) {
+        if (isIncomeTransaction(t)) {
+          extraIncome += t.amount;
+        } else if (isSavingsTransaction(t)) {
           if (savingsActionOf(t) === 'withdrawal') savingsWithdrawal += t.amount;
           else savingsDeposit += t.amount;
         } else if (isLendingTransaction(t)) {
@@ -141,10 +146,13 @@ export default function CycleHistoryModal({
             repaid +
             borrowed -
             paidBack +
+            extraIncome +
             leftoverWithdrawn
           : null;
 
       const equationLines: EquationLine[] = [{ icon: '🧾', label: 'Spent', amount: spent, sign: -1 }];
+      if (extraIncome > 0)
+        equationLines.push({ icon: '💵', label: 'Extra income', amount: extraIncome, sign: 1 });
       if (leftoverWithdrawn > 0)
         equationLines.push({
           icon: '🧮',

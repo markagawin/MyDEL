@@ -6,11 +6,13 @@ import { isSavingsTransaction, savingsSignedAmount } from './savings';
 import { isCreditPurchase } from './creditCard';
 import { isLendingTransaction, lendingSignedAmount } from './lending';
 import { borrowSignedAmount, isBorrowTransaction } from './borrow';
+import { isIncomeTransaction } from './income';
 
 /** Net outflow for a set of transactions already scoped to one cycle: real spending, plus
  * savings/lending signed by direction, minus borrowing signed by direction (borrowing money adds
- * to what's left, paying it back subtracts) — a credit card purchase is deferred and excluded
- * until it's actually paid. Mirrors "Remaining of paycheck" in Quick Log. */
+ * to what's left, paying it back subtracts) and minus extra income (money in) — a credit card
+ * purchase is deferred and excluded until it's actually paid. Mirrors "Remaining of paycheck" in
+ * Quick Log. */
 export function computeCycleOutflow(cycleTxs: Transaction[]): number {
   return cycleTxs
     .filter((t) => !isCreditPurchase(t))
@@ -18,6 +20,7 @@ export function computeCycleOutflow(cycleTxs: Transaction[]): number {
       if (isSavingsTransaction(t)) return sum + savingsSignedAmount(t);
       if (isLendingTransaction(t)) return sum + lendingSignedAmount(t);
       if (isBorrowTransaction(t)) return sum - borrowSignedAmount(t);
+      if (isIncomeTransaction(t)) return sum - t.amount;
       return sum + t.amount;
     }, 0);
 }

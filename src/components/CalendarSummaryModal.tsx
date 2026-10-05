@@ -9,6 +9,7 @@ import { isSavingsTransaction, savingsActionOf } from '../savings';
 import { isCreditCardPayment, isCreditPurchase } from '../creditCard';
 import { isLendingTransaction } from '../lending';
 import { isBorrowTransaction } from '../borrow';
+import { isIncomeTransaction } from '../income';
 import { AppTheme, useTheme } from '../theme';
 
 interface Props {
@@ -59,7 +60,8 @@ export default function CalendarSummaryModal({
         isCreditPurchase(tx) ||
         isCreditCardPayment(tx) ||
         isLendingTransaction(tx) ||
-        isBorrowTransaction(tx)
+        isBorrowTransaction(tx) ||
+        isIncomeTransaction(tx)
       )
         continue;
       const key = toIsoDateOnly(new Date(tx.timestamp));
@@ -116,7 +118,8 @@ export default function CalendarSummaryModal({
             !isCreditPurchase(t) &&
             !isCreditCardPayment(t) &&
             !isLendingTransaction(t) &&
-            !isBorrowTransaction(t)
+            !isBorrowTransaction(t) &&
+            !isIncomeTransaction(t)
         )
         .reduce((sum, t) => sum + t.amount, 0),
     [selectedDayTransactions]
@@ -133,7 +136,8 @@ export default function CalendarSummaryModal({
           !isCreditPurchase(t) &&
           !isCreditCardPayment(t) &&
           !isLendingTransaction(t) &&
-          !isBorrowTransaction(t)
+          !isBorrowTransaction(t) &&
+          !isIncomeTransaction(t)
       )
       .reduce((sum, t) => sum + t.amount, 0);
   }, [transactions, currentCycleRange]);
@@ -231,7 +235,8 @@ export default function CalendarSummaryModal({
                 selectedDayTransactions.map((tx) => {
                   const meta = categoryMap[tx.category] ?? UNKNOWN_CATEGORY;
                   const isSavings = isSavingsTransaction(tx);
-                  const isWithdrawal = isSavings && savingsActionOf(tx) === 'withdrawal';
+                  const isWithdrawal =
+                    (isSavings && savingsActionOf(tx) === 'withdrawal') || isIncomeTransaction(tx);
                   return (
                     <View key={tx.id} style={styles.dayDetailRow}>
                       <View style={[styles.dayDetailBadge, { backgroundColor: meta.color }]}>

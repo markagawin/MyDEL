@@ -23,6 +23,7 @@ import { SAVINGS_CATEGORY_KEY, computeTotalSaved, isSavingsTransaction, savingsS
 import { CREDIT_CARD_CATEGORY_KEY, computeCreditCardBalance, isCreditPurchase } from '../creditCard';
 import { LENDING_CATEGORY_KEY, isLendingTransaction, lendingSignedAmount } from '../lending';
 import { BORROW_CATEGORY_KEY, borrowSignedAmount, isBorrowTransaction } from '../borrow';
+import { INCOME_CATEGORY_KEY, isIncomeTransaction } from '../income';
 import { loadBannerViewState, saveBannerViewState } from '../storage';
 import { computeLeftoverWithdrawnInRange } from '../cycleFinance';
 import { AppTheme, useTheme } from '../theme';
@@ -207,6 +208,7 @@ export default function QuickLogScreen() {
         if (isSavingsTransaction(t)) return sum + savingsSignedAmount(t);
         if (isLendingTransaction(t)) return sum + lendingSignedAmount(t);
         if (isBorrowTransaction(t)) return sum - borrowSignedAmount(t);
+        if (isIncomeTransaction(t)) return sum - t.amount;
         return sum + t.amount;
       }, 0);
   }, [transactions, currentCycleIdentifier]);
@@ -223,7 +225,8 @@ export default function QuickLogScreen() {
           !isSavingsTransaction(t) &&
           !isCreditPurchase(t) &&
           !isLendingTransaction(t) &&
-          !isBorrowTransaction(t)
+          !isBorrowTransaction(t) &&
+          !isIncomeTransaction(t)
       )
       .reduce((sum, t) => sum + t.amount, 0);
   }, [transactions, currentCycleIdentifier]);
@@ -238,6 +241,7 @@ export default function QuickLogScreen() {
           !isCreditPurchase(t) &&
           !isLendingTransaction(t) &&
           !isBorrowTransaction(t) &&
+          !isIncomeTransaction(t) &&
           sameDay(new Date(t.timestamp), now)
       )
       .reduce((sum, t) => sum + t.amount, 0);
@@ -313,7 +317,12 @@ export default function QuickLogScreen() {
       timestamp,
     });
 
-    showToast(`${formatPeso(loggedAmount)} added successfully`, newId);
+    showToast(
+      loggedCategory === INCOME_CATEGORY_KEY
+        ? `${formatPeso(loggedAmount)} extra income added`
+        : `${formatPeso(loggedAmount)} added successfully`,
+      newId
+    );
   };
 
   // Shared by handleLog and the Borrow/Lending popups' submit — shows the success toast with undo.
