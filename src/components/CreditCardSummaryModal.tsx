@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Modal, SectionList, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Transaction } from '../types';
@@ -7,6 +7,7 @@ import { formatPeso } from '../currency';
 import { formatFullDate, formatTimeOfDay } from '../cycleEngine';
 import { computeCreditCardBalance, isCreditCardPayment, isCreditPurchase } from '../creditCard';
 import { AppTheme, useTheme } from '../theme';
+import CreditCardBreakdownModal from './CreditCardBreakdownModal';
 
 interface Props {
   visible: boolean;
@@ -28,6 +29,7 @@ function monthKey(iso: string): string {
 export default function CreditCardSummaryModal({ visible, transactions, categoryMap, onClose }: Props) {
   const theme = useTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
+  const [breakdownVisible, setBreakdownVisible] = useState(false);
 
   const creditCardTransactions = useMemo(
     () => transactions.filter((t) => isCreditPurchase(t) || isCreditCardPayment(t)),
@@ -66,7 +68,13 @@ export default function CreditCardSummaryModal({ visible, transactions, category
             <Text style={styles.closeButtonText}>✕</Text>
           </TouchableOpacity>
           <Text style={styles.headerTitle}>Credit Card</Text>
-          <View style={styles.closeButton} />
+          <TouchableOpacity
+            accessibilityLabel="Card spending breakdown"
+            onPress={() => setBreakdownVisible(true)}
+            style={styles.breakdownButton}
+          >
+            <Text style={styles.breakdownIcon}>📊</Text>
+          </TouchableOpacity>
         </View>
 
         <View style={styles.totalCard}>
@@ -109,6 +117,13 @@ export default function CreditCardSummaryModal({ visible, transactions, category
             }}
           />
         )}
+
+        <CreditCardBreakdownModal
+          visible={breakdownVisible}
+          transactions={transactions}
+          categoryMap={categoryMap}
+          onClose={() => setBreakdownVisible(false)}
+        />
       </SafeAreaView>
     </Modal>
   );
@@ -126,12 +141,23 @@ const createStyles = (theme: AppTheme) =>
       paddingBottom: 4,
     },
     closeButton: {
-      width: 32,
-      height: 32,
-      borderRadius: 16,
+      width: 40,
+      height: 40,
+      borderRadius: 20,
       alignItems: 'center',
       justifyContent: 'center',
     },
+    breakdownButton: {
+      width: 40,
+      height: 40,
+      borderRadius: 20,
+      backgroundColor: theme.card,
+      alignItems: 'center',
+      justifyContent: 'center',
+      borderWidth: 1,
+      borderColor: theme.border,
+    },
+    breakdownIcon: { fontSize: 18 },
     closeButtonText: { fontSize: 16, color: theme.textMuted, fontWeight: '700' },
     headerTitle: { fontSize: 18, fontWeight: '800', color: theme.navy },
     totalCard: {
