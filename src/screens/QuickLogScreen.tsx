@@ -319,7 +319,7 @@ export default function QuickLogScreen() {
 
     showToast(
       loggedCategory === INCOME_CATEGORY_KEY
-        ? `${formatPeso(loggedAmount)} extra income added`
+        ? `${formatPeso(loggedAmount)} added to your budget`
         : `${formatPeso(loggedAmount)} added successfully`,
       newId
     );

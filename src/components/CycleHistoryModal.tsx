@@ -152,7 +152,7 @@ export default function CycleHistoryModal({
 
       const equationLines: EquationLine[] = [{ icon: '🧾', label: 'Spent', amount: spent, sign: -1 }];
       if (extraIncome > 0)
-        equationLines.push({ icon: '💵', label: 'Extra income', amount: extraIncome, sign: 1 });
+        equationLines.push({ icon: '💵', label: 'Money added', amount: extraIncome, sign: 1 });
       if (leftoverWithdrawn > 0)
         equationLines.push({
           icon: '🧮',
